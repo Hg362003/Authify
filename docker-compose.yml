@@ -1,0 +1,33 @@
+version: '3.8'
+services:
+  db:
+    image: postgres:15
+    environment:
+      POSTGRES_USER: authify
+      POSTGRES_PASSWORD: authify_pass
+      POSTGRES_DB: authifydb
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+
+  app:
+    build: .
+    environment:
+      DATABASE_URL: postgresql://authify:authify_pass@db:5432/authifydb?schema=public
+      PORT: 4000
+      JWT_SECRET: change_this_secret
+      JWT_EXPIRES_IN: 3600s
+      BCRYPT_SALT_ROUNDS: "12"
+    depends_on:
+      - db
+    ports:
+      - "4000:4000"
+    volumes:
+      - .:/app
+      - /app/node_modules
+
+volumes:
+  db_data:
+
+
